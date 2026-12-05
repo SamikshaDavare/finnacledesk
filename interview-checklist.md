@@ -36,10 +36,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
-2.
-3.
-4.
-5.
+2. the AI's correctness is determined by the knowledge base provided to it. it runs on its training data which may or may not be correct. the rule base is checked to validate the answers or reach a conclusion based on them.
+3. The agent is not allowed to accept malicious data from the user or modify database without authorization. 
+4. when the model's API fails or limits the user, we initially display an error. A few tries are provided with exponential backoff to ensure enough tries before withdrawal.
+5. while training, primitive and important data is fed to the model. it develops its knowledge and rule base based on it. while using the model, malicious data (injecting) may be fed to it which should be avoided. 
 6.
 7.
 8.
