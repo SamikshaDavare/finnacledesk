@@ -16,6 +16,8 @@ from langsmith import traceable
 from pydantic import BaseModel, Field
 from tenacity import retry, stop_after_attempt, wait_exponential
 
+import model_mode
+
 load_dotenv()
 
 logger = logging.getLogger(__name__)
@@ -56,11 +58,11 @@ class ReceiptReadError(Exception):
 
 @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4), reraise=True)
 def _generate(image_bytes: bytes, mime_type: str) -> types.GenerateContentResponse:
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-    response = client.models.generate_content(
-        model=MODEL_NAME,
-        contents=[types.Part.from_bytes(data=image_bytes, mime_type=mime_type), "Read this receipt."],
-        config=types.GenerateContentConfig(
+    response = model_mode.generate(
+        "receipt",
+        MODEL_NAME,
+        [types.Part.from_bytes(data=image_bytes, mime_type=mime_type), "Read this receipt."],
+        types.GenerateContentConfig(
             system_instruction=READER_INSTRUCTION,
             temperature=0,
             response_mime_type="application/json",

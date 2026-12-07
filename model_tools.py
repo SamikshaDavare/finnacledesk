@@ -18,6 +18,7 @@ from langsmith import traceable
 from mcp import ClientSession
 from tenacity import retry, stop_after_attempt, wait_exponential
 
+import model_mode
 from mcp_runtime import call_tool  # noqa: F401  (re-exported for the agent)
 
 load_dotenv()
@@ -41,12 +42,6 @@ async def list_tools(session: ClientSession) -> list[dict]:
     return [{"name": t.name, "description": t.description or "", "input_schema": t.inputSchema} for t in listed.tools]
 
 
-@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4), reraise=True)
-async def _generate(contents, config):
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-    return await client.aio.models.generate_content(model=MODEL_NAME, contents=contents, config=config)
-
-
 @traceable(run_type="llm", name="gemini_agent_call",
            metadata={"ls_provider": "google_genai", "ls_model_name": MODEL_NAME})
 async def call_model(contents: list[types.Content], tools: list[dict]) -> dict:
@@ -66,7 +61,7 @@ async def call_model(contents: list[types.Content], tools: list[dict]) -> dict:
         ])],
     )
     start = time.time()
-    response = await _generate(contents, config)
+    response = await model_mode.generate_async("agent", MODEL_NAME, contents, config)
     content = response.candidates[0].content
     parts = content.parts or []
     usage = response.usage_metadata
