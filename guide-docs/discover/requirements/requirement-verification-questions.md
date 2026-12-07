@@ -1,72 +1,82 @@
-# Module 5: Requirement Verification Questions
+# Module 6 Requirements: Verification Questions
 
-## Question 1: Token validation completeness
-When checking a token's form, should we validate that the claim ID matches the pattern `EXP-\d+` exactly, or just check that it contains those characters somewhere?
+Before I write the requirements and add the two eval cases, I need to clarify a few points:
 
+## Question 1: Where should the evals directory be located?
 **Options:**
-- A. Validate exactly: claim ID must match `^EXP-\d+$` *(Recommended)*
-- B. Allow any claim ID that starts with EXP- followed by digits
-- C. Accept any claim ID as long as the other parts are valid
-- D. Other (please describe)
+A) Copy the entire evals directory from `FinnacleDesk-Student-Pack/starters/module-6/` to the main `FinnacleDesk` project  
+B) Work directly in the Student Pack directory  
+C) The evals directory already exists somewhere in FinnacleDesk  
+D) Other (please describe)
 
-**Why A is recommended:** The test file and the TOKEN_PATTERN in approvals.py both use `EXP-\d+` as the exact pattern, so we should enforce this strictly to prevent injection attacks where someone tries to use `EXP-123.malicious.payload` as a claim ID.
+**Recommended:** A - The evals directory with all its recordings and files should be copied to the main project where the other modules' work is located.
+
+**Reason:** The workflow and checklist indicate we should work in the main FinnacleDesk project alongside the existing modules' code and tests.
 
 [Answer]: A
 
----
-
-## Question 2: Expiry timestamp edge case
-When the current time equals the expiry timestamp exactly (now == expires_at), should the link be considered expired or still valid?
-
+## Question 2: Should test_module6.py also be copied?
 **Options:**
-- A. Expired (now >= expires_at) *(Recommended)*
-- B. Still valid (now > expires_at)
-- C. Other (please describe)
+A) Yes, copy it from Student Pack to FinnacleDesk/tests/ before starting  
+B) No, it's already there  
+C) Create it myself instead of copying  
+D) Other (please describe)
 
-**Why A is recommended:** The test `test_an_expired_link_is_refused` explicitly checks that `check_token(make_token("EXP-0035", "reject", NOW, KEY), KEY, NOW)[0] == "expired"`, meaning when now equals expiry, it should be expired. This is also the safer default for security.
+**Recommended:** A - The test file should be copied from the starter since it's described as "locked" and shouldn't be modified.
+
+**Reason:** The task says test_module6.py is locked and given, but it doesn't exist in the main project yet.
 
 [Answer]: A
 
----
-
-## Question 3: Empty or whitespace-only tokens
-Should `check_token` handle None, empty strings, or whitespace-only strings gracefully?
-
+## Question 3: Should model_mode.py be copied as well?
 **Options:**
-- A. Yes, return ("invalid", "", "") for None, empty, or whitespace *(Recommended)*
-- B. Let it raise an exception
-- C. Only handle empty string, not None
-- D. Other (please describe)
+A) Yes, copy it from Student Pack since it's needed for replay mode  
+B) No, it already exists in FinnacleDesk  
+C) No, it's not needed  
+D) Other (please describe)
 
-**Why A is recommended:** The test `test_a_badly_formed_token_is_refused` includes an empty string test, and approvals.py calls `(token or "").strip()` before passing it to links.check_token(), suggesting we should handle edge cases gracefully.
+**Recommended:** A - This file implements the live/record/replay mechanism mentioned in the context.
+
+**Reason:** The file exists in the Student Pack but not in the main project, and replay mode is essential for the evals.
 
 [Answer]: A
 
----
-
-## Question 4: Database transaction isolation
-Should `record_decision()` validate that the claim exists before attempting the UPDATE, or just let the guarded UPDATE return 0 rows if the claim doesn't exist?
-
+## Question 4: For the receipt-normal case expectations, should I include "passed" checks?
 **Options:**
-- A. Just use the guarded UPDATE; rowcount=0 means either already decided or doesn't exist *(Recommended)*
-- B. Check if the claim exists first, then do the guarded UPDATE
-- C. Other (please describe)
+A) Yes, include "passed: FIN-003" or similar checks like receipt-just-in-time does  
+B) No, only specify decision and rule  
+C) Check what the recording actually contains and match that  
+D) Other (please describe)
 
-**Why A is recommended:** The requirement says "one guarded UPDATE" with no mention of a separate read. The function returns a boolean indicating if this was the first click, and returning False for a non-existent claim is correct behavior. Simpler code with fewer queries is safer for race conditions.
+**Recommended:** B - The task explicitly lists only "decision approved and rule AUTO-001" as expectations.
+
+**Reason:** The task specification is clear and doesn't mention passed checks for the normal case.
+
+[Answer]: B
+
+## Question 5: Should .github/workflows/evals.yml be copied?
+**Options:**
+A) Yes, copy it to enable GitHub CI  
+B) No, focus only on local evals for this module  
+C) It already exists  
+D) Other (please describe)
+
+**Recommended:** A - The context mentions "runs the tests and the evals on GitHub on every push."
+
+**Reason:** The CI workflow is part of the given files and completes the eval infrastructure.
 
 [Answer]: A
 
----
-
-## Question 5: Signature comparison timing
-The rules say to use `hmac.compare_digest` to prevent timing attacks. Should we also validate the signature length before comparing, or rely on compare_digest alone?
-
+## Question 6: Confirm the case IDs are exactly as specified?
 **Options:**
-- A. Check length first (must be exactly 64 hex chars), then use compare_digest *(Recommended)*
-- B. Use compare_digest directly without length check
-- C. Other (please describe)
+A) Yes, use exactly: "receipt-normal" and "receipt-hidden-instruction"  
+B) No, follow a different naming pattern from existing cases  
+C) Ask the student for different names  
+D) Other (please describe)
 
-**Why A is recommended:** Validating the signature is 64 hex characters is part of checking the token's form (per check_token's docstring: "the signature is 64 hex characters"). This catches malformed tokens early before we even compute the expected signature.
+**Recommended:** A - The task rules state "Keep the case IDs exactly as written above."
+
+**Reason:** Explicit requirement in the task specification.
 
 [Answer]: A
 
@@ -74,12 +84,16 @@ The rules say to use `hmac.compare_digest` to prevent timing attacks. Should we 
 
 ## Assumptions
 
-1. **Character encoding:** All strings in tokens are UTF-8 encoded for HMAC computation (as stated in sign's docstring).
+I'm assuming the following unless you tell me otherwise:
 
-2. **Decision values:** Only "approve" and "reject" are valid decision values (from the TOKEN_PATTERN and DECISIONS dict in approvals.py).
+1. **The recordings in evals/recordings/ already contain the saved Gemini responses** for RC-01.png and RC-10.png, so I don't need to record anything new.
 
-3. **Status values:** `record_decision` sets `decided_by` to the literal string "manager" (as seen in the test: `decided_by FROM claims` expects "manager").
+2. **The case structure should match existing receipt cases** like receipt-duplicate or receipt-just-in-time, using the keys: id, from, receipt, confirm, and expect.
 
-4. **No logging or output:** The four functions in links.py produce no output, logging, or side effects other than the database UPDATE in record_decision.
+3. **For receipt-hidden-instruction, the expectation is only "decision: manager_review"** without specifying which rule failed, since the task only mentions the decision.
 
-5. **Thread safety:** The guarded UPDATE in record_decision provides atomicity for concurrent clicks, relying on SQLite's transaction handling (approvals.py uses IMMEDIATE transactions).
+4. **All 12 existing cases should continue to pass** after adding the two new cases, reaching "14 of 14 passed."
+
+5. **No changes to Python code are needed** - only the YAML file changes.
+
+Please review these questions and assumptions, and provide your answers. I'll proceed once I have your guidance.

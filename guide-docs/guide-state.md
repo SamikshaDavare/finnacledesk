@@ -1,14 +1,18 @@
-# Module 5: Guide State
+# Module 6: Guide State
 
 **Current stage:** Finish (Deploy) - Ready for commit
 
 ## Stages completed
 - [x] Start
-- [x] Requirements
-- [x] Execution plan
-- [x] Code generation plan
+- [x] Requirements questions answered
+- [x] Requirements approved
+- [x] Execution plan approved
+- [x] Code generation plan approved
 - [x] Code and test run
-- [x] Finish entry in audit.md
 
-## Ready for commit
-Waiting for student to stage files and provide commit message.
+## Stages in progress
+- [ ] Finish - staging files and commit
+- [ ] Execution plan
+- [ ] Code generation plan
+- [ ] Code and test run
+- [ ] Finish
