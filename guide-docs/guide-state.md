@@ -1,7 +1,5 @@
 # Module 6: Guide State
 
-# Module 6: Guide State
-
 **Current stage:** Complete
 
 ## Stages completed
@@ -11,10 +9,6 @@
 - [x] Execution plan approved
 - [x] Code generation plan approved
 - [x] Code and test run
-- [x] Finish - committed as 0da3118
+- [x] Finish - committed as 0da3118, 7d92582
 
 Module 6 complete.
-- [ ] Execution plan
-- [ ] Code generation plan
-- [ ] Code and test run
-- [ ] Finish
