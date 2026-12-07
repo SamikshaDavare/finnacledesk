@@ -1,6 +1,8 @@
 # Module 6: Guide State
 
-**Current stage:** Finish (Deploy) - Ready for commit
+# Module 6: Guide State
+
+**Current stage:** Complete
 
 ## Stages completed
 - [x] Start
@@ -9,9 +11,9 @@
 - [x] Execution plan approved
 - [x] Code generation plan approved
 - [x] Code and test run
+- [x] Finish - committed as 0da3118
 
-## Stages in progress
-- [ ] Finish - staging files and commit
+Module 6 complete.
 - [ ] Execution plan
 - [ ] Code generation plan
 - [ ] Code and test run

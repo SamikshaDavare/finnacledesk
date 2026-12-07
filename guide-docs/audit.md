@@ -117,6 +117,11 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 **Done:** Updated guide-state.md and audit.md. Proceeding with staging and key check.
 **Decision:** Staging files for commit.
 
+## Finish - Commit, 2026-12-07T14:03:01Z
+**Student said:** (continuing)
+**Done:** Staged all files with `git add -A`. Key check with `git grep --cached -lE "AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_"` found no keys. Committed with message "Module 6: evals in CI". Commit hash: 0da3118. 42 files changed, 48985 insertions.
+**Decision:** Module 6 complete.
+
 ---
 
 # Module 5: Audit Trail
